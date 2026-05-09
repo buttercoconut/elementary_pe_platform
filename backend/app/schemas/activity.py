@@ -1,12 +1,23 @@
-from pydantic import BaseModel
-from typing import List, Optional
+"""
+Pydantic schemas for Activity.
+"""
+from datetime import datetime
+from typing import List
 
-class Activity(BaseModel):
-    id: int
+from pydantic import BaseModel, HttpUrl
+
+class ActivityBase(BaseModel):
     name: str
-    description: Optional[str] = None
-    video_url: Optional[str] = None
-    safety_rules: Optional[List[str]] = None
+    description: str
+    video_url: HttpUrl
+    safety_rules: List[str]
+
+class ActivityCreate(ActivityBase):
+    pass
+
+class ActivityRead(ActivityBase):
+    id: int
+    created_at: datetime
 
     class Config:
         orm_mode = True
