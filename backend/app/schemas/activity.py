@@ -1,14 +1,20 @@
+"""
+Pydantic schemas for Activity.
+"""
 from pydantic import BaseModel
-from datetime import datetime
+from typing import Optional
 
-class ActivityCreate(BaseModel):
+class ActivityBase(BaseModel):
     name: str
-    description: str | None = None
-    duration_minutes: int
-    calories_burned: int
+    description: Optional[str] = None
+    video_url: Optional[str] = None
+    safety_instructions: Optional[str] = None
 
-class ActivityUpdate(BaseModel):
-    name: str | None = None
-    description: str | None = None
-    duration_minutes: int | None = None
-    calories_burned: int | None = None
+class ActivityCreate(ActivityBase):
+    pass
+
+class Activity(ActivityBase):
+    id: int
+
+    class Config:
+        orm_mode = True
