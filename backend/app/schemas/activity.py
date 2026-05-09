@@ -1,20 +1,12 @@
-"""
-Pydantic schemas for Activity.
-"""
 from pydantic import BaseModel
-from typing import Optional
+from typing import List, Optional
 
-class ActivityBase(BaseModel):
+class Activity(BaseModel):
+    id: int
     name: str
     description: Optional[str] = None
     video_url: Optional[str] = None
-    safety_instructions: Optional[str] = None
-
-class ActivityCreate(ActivityBase):
-    pass
-
-class Activity(ActivityBase):
-    id: int
+    safety_rules: Optional[List[str]] = None
 
     class Config:
         orm_mode = True
