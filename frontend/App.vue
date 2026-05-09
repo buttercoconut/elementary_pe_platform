@@ -4,9 +4,15 @@
   </div>
 </template>
 
-<script>
-import ActivityList from './components/ActivityList.vue';
-export default {
-  components: { ActivityList },
-};
+<script setup>
+import ActivityList from './components/ActivityList.vue'
 </script>
+
+<style>
+#app {
+  font-family: Avenir, Helvetica, Arial, sans-serif;
+  text-align: center;
+  color: #2c3e50;
+  margin-top: 60px;
+}
+</style>

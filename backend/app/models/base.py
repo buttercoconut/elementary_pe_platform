@@ -1,6 +1,4 @@
-"""
-Base class for SQLAlchemy models.
-"""
-from sqlalchemy.orm import declarative_base
+# Placeholder for database base
+from sqlalchemy.ext.declarative import declarative_base
 
 Base = declarative_base()

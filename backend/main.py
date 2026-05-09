@@ -1,6 +1,6 @@
-# Root entry point
-from .app.main import app
+from fastapi import FastAPI
+from .app.routes import activity
 
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)
+app = FastAPI(title="Elementary PE Platform API")
+
+app.include_router(activity.router)

@@ -1,20 +1,17 @@
-"""
-Service layer for Activity business logic.
-"""
-from typing import List
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.future import select
+from sqlalchemy import select
 from ..models.activity import Activity
-from ..schemas.activity import ActivityCreate, Activity as ActivitySchema
+from ..schemas.activity import ActivityRead
 
-async def get_activities(db: AsyncSession) -> List[ActivitySchema]:
-    result = await db.execute(select(Activity))
-    activities = result.scalars().all()
-    return [ActivitySchema.from_orm(a) for a in activities]
+async def get_activity_by_id(db: AsyncSession, activity_id: int) -> Activity:
+    result = await db.execute(select(Activity).where(Activity.id == activity_id))
+    activity = result.scalar_one_or_none()
+    if not activity:
+        raise ValueError("Activity not found")
+    return activity
 
-async def create_activity(db: AsyncSession, activity_in: ActivityCreate) -> ActivitySchema:
-    activity = Activity(**activity_in.dict())
-    db.add(activity)
-    await db.commit()
-    await db.refresh(activity)
-    return ActivitySchema.from_orm(activity)
+async def calculate_score(activity: Activity, duration_minutes: int) -> int:
+    """Simple scoring: base points + duration bonus"""
+    base_points = 10
+    bonus = duration_minutes * 2
+    return base_points + bonus
