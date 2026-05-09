@@ -1,33 +1,64 @@
-# Core logic for score calculation
-from typing import Dict
+"""Service layer for score calculation."""
 
-# Example scoring rules: each activity has a base score, and bonus points can be added
-BASE_SCORES = {
-    1: 10,  # Jump rope
-    2: 15,  # Dodgeball
-    3: 20,  # Running
+from typing import List
+
+from ..models.activity import ActivityRecord
+
+# Simple scoring rules – these can be expanded or replaced with a more
+# sophisticated algorithm if needed.
+# Each activity type has a base score per minute and a multiplier for
+# repetitions.
+ACTIVITY_SCORES = {
+    "jumping_jacks": 10,  # points per minute
+    "squats": 8,
+    "push_ups": 12,
+    "running": 15,
+    "cycling": 14,
 }
 
+REPETITION_MULTIPLIER = 1.5
 
-def calculate_score(activity_id: int, attempts: int, correct: int) -> int:
-    """Calculate score for a student.
+
+def calculate_activity_score(activity: ActivityRecord) -> float:
+    """Calculate the score for a single activity record.
 
     Parameters
     ----------
-    activity_id: int
-        Identifier of the activity.
-    attempts: int
-        Number of attempts made.
-    correct: int
-        Number of correct completions.
+    activity: ActivityRecord
+        The activity record.
 
     Returns
     -------
-    int
+    float
+        The calculated score.
+    """
+    base = ACTIVITY_SCORES.get(activity.activity_type, 5)
+    score = base * activity.duration_minutes
+    if activity.repetitions:
+        score *= REPETITION_MULTIPLIER
+    return score
+
+
+def calculate_total_score(activities: List[ActivityRecord]) -> float:
+    """Calculate the total score for a list of activities.
+
+    Parameters
+    ----------
+    activities: List[ActivityRecord]
+        List of activity records.
+
+    Returns
+    -------
+    float
         Total score.
     """
-    base = BASE_SCORES.get(activity_id, 0)
-    # Simple formula: base * correct - penalty per attempt
-    penalty = attempts - correct
-    score = base * correct - penalty * 2
-    return max(score, 0)
+    return sum(calculate_activity_score(a) for a in activities)
+
+# Expose a simple API that could be used by the router
+class ScoreService:
+    @staticmethod
+    def get_score_for_child(child_log: "ChildActivityLog") -> float:
+        return calculate_total_score(child_log.activities)
+
+# Import ChildActivityLog for type hinting
+from ..models.activity import ChildActivityLog
